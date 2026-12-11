@@ -1,0 +1,27 @@
+# Node
+node_modules/
+build/
+dist/
+coverage/
+
+# OS / logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Secrets (keep only the template)
+.env*
+!.env.example
+
+# Database (created locally by setup / npm run db:reset)
+prisma/dev.db
+prisma/dev.db-journal
+
+# Python / ML service
+ml_service/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+ml_service/artifacts/*.joblib
+ml_service/artifacts/metrics.json
+RESUME.md

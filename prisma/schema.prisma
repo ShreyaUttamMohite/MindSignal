@@ -1,0 +1,133 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id             String          @id @default(uuid())
+  name           String
+  email          String          @unique
+  passwordHash   String
+  role           String          @default("STUDENT") // STUDENT | ADMIN
+  status         String          @default("ACTIVE")  // ACTIVE | INACTIVE
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  studentProfile StudentProfile?
+  assessments    Assessment[]
+  moodEntries    MoodEntry[]
+  habits         Habit[]
+  goals          Goal[]
+}
+
+model StudentProfile {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  age                  Int
+  gender               String   // Male | Female | Other
+  country              String
+  academicLevel        String   // High School | Undergraduate | Graduate
+  consentResearch      Boolean  @default(true)
+  wellnessGoal         String?  @default("")
+  notificationsEnabled Boolean  @default(true)
+  reminderTime         String?  @default("20:30")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model Assessment {
+  id                     String   @id @default(uuid())
+  userId                 String
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // 12 Model Features
+  age                    Int
+  gender                 String
+  country                String
+  academicLevel          String
+  mostUsedPlatform       String
+  purposeOfUse           String
+  avgDailyUsageHours     Float
+  dailyUnlocks           Int
+  studyHours             Float
+  physicalActivityHours  Float
+  sleepHoursPerNight     Float
+  stressLevel            String
+
+  // Real ML Model Outputs
+  predictedScore         Float
+  category               String   // 'Needs Care' | 'Moderate / Balanced' | 'Healthy / Resilient'
+  uncertainty            String   // JSON string: { low, high, level, halfwidth, tree_std }
+  shap                   String   // JSON string: SHAPContribution[]
+  recommendations        String   // JSON string: { recommendations: string[], recommendation_details: RecommendationDetail[] }
+  modelVersion           String
+  notes                  String?
+  createdAt              DateTime @default(now())
+}
+
+model MoodEntry {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        String   // YYYY-MM-DD
+  mood        String   // Great | Good | Neutral | Low | Anxious
+  energyScore Int      // 1-5
+  focusScore  Int      // 1-5
+  tags        String   // JSON string of string[]
+  reflection  String
+  createdAt   DateTime @default(now())
+}
+
+model Habit {
+  id                String   @id @default(uuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title             String
+  category          String   // sleep | screen | activity | study | mindfulness
+  targetFrequency   String   // Daily | 5 days/week etc.
+  completedToday    Boolean  @default(false)
+  streakDays        Int      @default(0)
+  bestStreak        Int      @default(0)
+  lastCompletedDate String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Goal {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  metric     String
+  currentVal Float    @default(0)
+  targetVal  Float
+  unit       String
+  deadline   String
+  completed  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  actorName String
+  actorRole String
+  action    String
+  target    String?
+  details   String?
+  ipAddress String?
+  timestamp DateTime @default(now())
+}
+
+model AdminSignupCodeUsage {
+  id        String   @id @default(uuid())
+  email     String
+  ipAddress String?
+  usedAt    DateTime @default(now())
+}
